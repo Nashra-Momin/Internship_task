@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AVATAR, your AI stylist</title>
+<meta name="claude:search" content="AVATAR is an AI fashion and beauty stylist. Describe or upload an outfit and get makeup, hair, jewellery, footwear and bag suggestions, save looks and chat with the stylist. Lavender and plum design.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--card:#ffffffb8;--ink:#17111f;--plum:#4a1f4f;--on:#fbf7f0;--gold:#b08d52;--line:#4a1f4f26;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#110c18;--card:#2a1e36b8;--ink:#f6f0ea;--plum:#d9bdf0;--on:#17111f;--gold:#d8ba82;--line:#d9bdf033;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#110c18;--card:#2a1e36b8;--ink:#f6f0ea;--plum:#d9bdf0;--on:#17111f;--gold:#d8ba82;--line:#d9bdf033;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:300 16px/1.6 Jost,sans-serif;color:var(--ink);background:radial-gradient(circle at 90% 0,#c9b3e855,transparent 45%),radial-gradient(circle at 0 40%,#f3c4ce44,transparent 45%),var(--bg)}
+h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;line-height:1.15;color:var(--plum);margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.6rem)}
+main,nav{max-width:960px;margin:auto;padding:16px}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}nav b{font:600 1.4rem 'Bodoni Moda';margin-right:auto}nav a{color:inherit;text-decoration:none}
+section{margin:56px 0}
+.hero{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.hero>div{flex:1 1 320px}
+.drape{display:flex;height:320px;border-radius:200px 200px 12px 12px;overflow:hidden}.drape i{flex:1;transition:flex .4s}.drape i:hover{flex:3}
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+input,select,textarea,button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+label{display:block;font-size:.9rem}
+button,.btn{width:auto;cursor:pointer;border-radius:99px;text-decoration:none;display:inline-block}.main{background:var(--plum);color:var(--on)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button[aria-pressed=true]{background:var(--plum);color:var(--on)}
+.sw{display:flex;flex-wrap:wrap;gap:12px}.sw span{font-size:.85rem;text-align:center}.sw i{display:block;width:64px;height:64px;border-radius:50%;margin:auto;border:2px solid var(--gold)}
+ul{padding-left:18px}#log p{white-space:pre-wrap}img{max-width:180px;border-radius:12px;display:block}
+</style></head><body>
+<nav><b>AVATAR</b><a href="#profile">Profile</a><a href="#stylist">Style my outfit</a><a href="#chat">Ask stylist</a><a href="#saved">Saved looks</a><button id="mode">Light / dark</button></nav>
+<main>
+<section class="hero"><div><h1>Discover your perfect look with AVATAR</h1><p>Your style. Your identity. Your Avatar. A personal stylist for outfits, makeup, hair and accessories.</p><a class="btn main" href="#stylist">Style my outfit</a> <a class="btn" href="#profile">Set up my style profile</a></div>
+<div class="drape" aria-hidden="true"><i style="background:#c9b3e8"></i><i style="background:#f3c4ce"></i><i style="background:#d8ba82"></i><i style="background:#fbf7f0"></i><i style="background:#4a1f4f"></i><i style="background:#17111f"></i></div></section>
+
+<section id="profile" class="card"><h2>Your style profile</h2><p>Everything here is optional.</p>
+<div class="grid" id="fields"></div><div class="chips" id="styles"></div><button class="main" id="saveP">Save profile</button></section>
+
+<section id="stylist"><h2>Style my outfit</h2>
+<div class="card"><label>Describe your outfit and plans<textarea id="desc" rows="3" placeholder="Yellow short kurti, wide-leg palazzo and net dupatta for an engagement"></textarea></label>
+<div class="grid"><label>Occasion<select id="occ"></select></label><label>Budget<select id="bud"></select></label><label>Weather<select id="wx"><option>Not sure<option>Hot<option>Humid or rainy<option>Mild<option>Cold</select></label><label>Outfit photo (optional)<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label></div>
+<img id="prev" alt="Outfit preview" hidden><button class="main" id="go">Create my look</button> <button id="again">Try another style</button><p id="msg" role="status"></p></div>
+<div id="result"></div></section>
+
+<section id="chat" class="card"><h2>AVATAR AI Stylist</h2><div id="log"></div><input id="q" placeholder="Which lipstick matches my red dress?" aria-label="Your question"><p><button class="main" id="ask">Ask</button></p></section>
+
+<section id="saved"><h2>Saved looks</h2><div class="grid" id="looks"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
+const F={name:null,"Styling preference":["No preference","Womenswear","Menswear","Mix of both"],"Age group":["Prefer not to say","Teen","18–25","26–40","41+"],Language:["English","Hindi","Hinglish","Urdu"],"Favourite colours":null,"Colours to avoid":null,"Skin tone and undertone":null,"Hair length and type":null,"Makeup preference":["No preference","None","Natural","Soft glam","Full glam"],"Comfort and modesty":null};
+for(const[k,o]of Object.entries(F)){const l=el("label",k=="name"?"Name":k,$("fields")),i=el(o?"select":"input",null,l);i.dataset.k=k;o&&o.forEach(v=>el("option",v,i))}
+const chosen=new Set;
+"Indian traditional,Pakistani traditional,Indo-western,Western,Casual,Formal,Minimalist,Streetwear,Korean,Vintage,Modest,Hijab,Party,Bridal,College".split(",").forEach(s=>{const b=el("button",s,$("styles"));b.setAttribute("aria-pressed",false);b.onclick=()=>{chosen.has(s)?chosen.delete(s):chosen.add(s);b.setAttribute("aria-pressed",chosen.has(s))}});
+"Wedding,Engagement,Mehndi,Sangeet,Eid,Diwali,College fest,Presentation,Interview,Office,Birthday,Date night,Photoshoot,Everyday".split(",").forEach(v=>el("option",v,$("occ")));
+["No additional spending","Under ₹500","₹500–₹1,000","₹1,000–₹3,000","₹3,000–₹5,000","Above ₹5,000"].forEach(v=>el("option",v,$("bud")));
+const profile=()=>{const p={styles:[...chosen]};document.querySelectorAll("[data-k]").forEach(i=>p[i.dataset.k]=i.value);return p};
+let sample,db,uid,looks=[],last=null,hist=[],canSave=false;
+const say=t=>$("msg").textContent=t;
+async function save(key,val){if(!canSave){say("Saving is unavailable in this view. Your changes last until you close the page.");return false}try{await db.doc("data/users/"+uid+"/"+key).set(val);return true}catch(e){say("Couldn’t save. Please try again.");return false}}
+$("saveP").onclick=async e=>{e.target.textContent=await save("profile",profile())?"Profile saved":"Not saved"};
+function drawLooks(){$("looks").replaceChildren();if(!looks.length)el("p","No saved looks yet. Create one above and save it.",$("looks"));looks.forEach((l,n)=>{const c=el("div",null,$("looks"));c.className="card";el("h3",l.title,c);el("p",l.summary,c);el("button","Open",c).onclick=()=>{show(l);$("result").scrollIntoView()};el("button","Delete",c).onclick=async()=>{looks.splice(n,1);drawLooks();await save("looks",{items:looks})}})}
+function show(l){last=l;const r=$("result");r.replaceChildren();el("h2",l.title,r);el("p",l.summary,r);const s=el("div",null,r);s.className="sw";(l.palette||[]).forEach(c=>{const w=el("span",null,s),d=el("i",null,w);if(/^#[0-9a-f]{6}$/i.test(c.hex))d.style.background=c.hex;w.append(c.name)});const g=el("div",null,r);g.className="grid";[...(l.sections||[]),{name:"Step by step",items:l.steps},{name:"Alternative look",items:[l.alternative]}].forEach(x=>{const c=el("div",null,g);c.className="card";el("h3",x.name,c);const u=el("ul",null,c);(x.items||[]).forEach(i=>el("li",i,u))});const b=el("button","Save look",r);b.className="main";b.onclick=async()=>{if(!looks.includes(l))looks.unshift(l);looks=looks.slice(0,20);drawLooks();b.textContent=await save("looks",{items:looks})?"Saved":"Kept for this visit"}}
+$("photo").onchange=e=>{const f=e.target.files[0];$("prev").hidden=!f;if(f)$("prev").src=URL.createObjectURL(f)};
+const rules=()=>"You are AVATAR, a kind fashion and beauty stylist for all genders. Never rate bodies or appearance, identify people or guess sensitive traits. Keep advice safe and age appropriate. No invented prices or links. Reply in the profile language. Profile: "+JSON.stringify(profile());
+async function make(extra){if(!sample)return say("The AI stylist isn’t available in this view. Open the page while signed in to Claude.");const f=$("photo").files[0];if(!$("desc").value.trim()&&!f)return say("Describe your outfit or add a photo first.");say("Styling your look…");$("go").disabled=true;
+try{const o={cache:false};if(f){const lim=await sample.limits();if(!lim.images)return say("Photo analysis isn’t available here. Remove the photo and describe the outfit.");o.images=[f]}
+const l=await sample.json(rules()+`\nOutfit: ${$("desc").value||"see photo"}. Occasion: ${$("occ").value}. Budget: ${$("bud").value}. Weather: ${$("wx").value}. ${extra}\nReturn only JSON: {"title":"","summary":"what you understood about the outfit and why the look works","palette":[{"name":"","hex":"#000000"}],"sections":[{"name":"","items":[""]}],"steps":[""],"alternative":""}. Sections: outfit coordination, makeup or grooming, hairstyle, jewellery, footwear, bag, accessories, fragrance. Two or three short items each.`,o);show(l);say("Your look is ready. If I misread the outfit, correct it in the description and create again.")}
+catch(e){say("The stylist couldn’t finish that. Please try again in a moment.")}finally{$("go").disabled=false}}
+$("go").onclick=()=>make("");$("again").onclick=()=>make(last?"Suggest something clearly different from: "+last.title:"");
+async function ask(){const q=$("q").value.trim();if(!q||$("ask").disabled)return;if(!sample){el("p","The stylist isn’t available in this view.",$("log"));return}$("q").value="";el("p","You: "+q,$("log"));const a=el("p","Thinking…",$("log"));$("ask").disabled=true;
+const turns=[...hist.slice(-8),{role:"user",content:q}];const send=turns.map(t=>({...t}));send[0].content=rules()+" Current look: "+JSON.stringify(last)+" Answer briefly in plain text.\n"+send[0].content;
+try{const r=await sample(send,{cache:false,onText:({text})=>a.textContent=text});a.textContent=r.text;hist=[...turns,{role:"assistant",content:r.text}]}catch(e){a.textContent="Couldn’t answer just now. Please ask again."}$("ask").disabled=false}
+$("ask").onclick=ask;$("q").onkeydown=e=>{e.key=="Enter"&&ask()};
+$("mode").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+drawLooks();
+(async()=>{if(!window.claude)return;sample=await claude.use("sample");db=await claude.use("db");const u=await claude.use("user");uid=u&&await u.id();if(!db||!uid)return;
+try{const[p,l]=await Promise.all(["profile","looks"].map(k=>db.doc("data/users/"+uid+"/"+k).get()));
+if(p.exists){const d=p.data();document.querySelectorAll("[data-k]").forEach(i=>i.value=d[i.dataset.k]??i.value);$("styles").querySelectorAll("button").forEach(b=>(d.styles||[]).includes(b.textContent)&&!chosen.has(b.textContent)&&b.click())}
+if(l.exists)looks=[...looks,...l.data().items];canSave=true;drawLooks()}catch(e){say("Couldn’t load your saved data, so saving is off for this visit.")}})();
+</script></body></html>
